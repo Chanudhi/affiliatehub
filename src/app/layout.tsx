@@ -4,6 +4,7 @@ import "./globals.css";
 import { UserProvider } from "@/contexts/UserContext";
 import { DataProvider } from "@/contexts/DataContext";
 import { AffiliateProvider } from "@/contexts/AffiliateContext";
+import SeedDataProvider from "@/components/SeedDataProvider";
 
 const workSans = Work_Sans({
   subsets: ["latin"],
@@ -32,6 +33,7 @@ export default function RootLayout({
         <UserProvider>
           <DataProvider>
             <AffiliateProvider>
+              <SeedDataProvider />
               <div className="flex flex-col min-h-screen">
                 {children}
               </div>

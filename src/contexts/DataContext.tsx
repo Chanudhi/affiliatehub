@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { getAffiliateReferral, calculateCommission } from '@/utils/affiliateUtils';
 
 export interface BlogPost {
   id: string;
@@ -274,26 +275,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     
     // If no affiliate ID provided in order data, check localStorage
     if (!affiliateId) {
-      const storedReferral = localStorage.getItem('affiliate_ref');
-      if (storedReferral) {
-        try {
-          const refData = JSON.parse(storedReferral);
-          // Check if referral is still valid
-          if (refData.expires > Date.now()) {
-            affiliateId = refData.id;
-          } else {
-            // Remove expired referral
-            localStorage.removeItem('affiliate_ref');
-          }
-        } catch (e) {
-          console.error('Error parsing affiliate_ref:', e);
-        }
-      }
+      affiliateId = getAffiliateReferral() || undefined;
     }
     
-    // Add commission calculation (10% by default, configurable)
-    const commissionRate = 0.10; // 10% commission
-    const commission = orderData.total * commissionRate;
+    // Add commission calculation
+    const commission = calculateCommission(orderData.total);
     
     const newOrder: Order = {
       ...orderData,
