@@ -3,15 +3,24 @@
 @theme {
   --font-display: var(--font-work-sans);
   
-  --color-primary: #1193d4;
-  --color-background-light: #f6f7f8;
-  --color-background-dark: #101c22;
-  --color-content-light: #101c22;
-  --color-content-dark: #f6f7f8;
+  /* Stitch Design Colors */
+  --color-primary: #1e3a8a; /* Deep Blue */
+  --color-cta: #14b8a6; /* Vibrant Teal */
+  --color-cta-hover: #0d9488;
+  --color-highlight: #f97316; /* Subtle Orange */
+  --color-background-light: #f3f4f6; /* Lighter Gray */
+  --color-background-dark: #111827; /* Darker Gray for Dark mode */
+  --color-content-light: #1f2937; /* Medium Gray */
+  --color-content-dark: #e5e7eb;
   --color-subtle-light: #6b7280;
   --color-subtle-dark: #9ca3af;
-  --color-border-light: #e5e7eb;
+  --color-border-light: #d1d5db;
   --color-border-dark: #374151;
+}
+
+/* Material Icons Configuration */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
 body {
