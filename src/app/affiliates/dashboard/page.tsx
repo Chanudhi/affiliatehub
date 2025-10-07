@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { useUser } from "@/contexts/UserContext";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export default function AffiliateDashboard() {
+  const { user } = useUser();
   const [affiliate, setAffiliate] = useState<any>(null);
   const [referralLink, setReferralLink] = useState("");
   const [copied, setCopied] = useState(false);
@@ -20,7 +22,18 @@ export default function AffiliateDashboard() {
   const router = useRouter();
 
   useEffect(() => {
-    // Check if user is logged in
+    // Check if user is logged in and is an affiliate
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    
+    if (user.role !== 'affiliate') {
+      router.push('/');
+      return;
+    }
+    
+    // Get affiliate data from localStorage
     const currentAffiliate = JSON.parse(localStorage.getItem('currentAffiliate') || 'null');
     if (!currentAffiliate) {
       router.push('/affiliates/register');
@@ -31,11 +44,23 @@ export default function AffiliateDashboard() {
     
     // Generate referral link
     const domain = typeof window !== 'undefined' ? window.location.origin : 'https://yourdomain.com';
-    setReferralLink(`${domain}/products/1?ref=${currentAffiliate.id}`);
+    setReferralLink(`${domain}/store/product/1?ref=${currentAffiliate.id}`);
     
-    // Load stats
+    // Set stats from user data
+    if (user.stats) {
+      const totalEarnings = user.stats.totalEarnings;
+      setStats({
+        clicks: user.stats.totalClicks,
+        conversions: user.stats.totalOrders,
+        earnings: totalEarnings,
+        pendingEarnings: totalEarnings * 0.3, // 30% pending
+        paidEarnings: totalEarnings * 0.7 // 70% paid
+      });
+    }
+    
+    // Load additional stats from localStorage
     loadStats(currentAffiliate.id);
-  }, [router]);
+  }, [user, router]);
 
   const loadStats = (affiliateId: string) => {
     // Simulate API call delay
@@ -51,7 +76,7 @@ export default function AffiliateDashboard() {
       const totalEarnings = affiliateOrders.reduce((sum: number, order: any) => sum + (order.commission || 0), 0);
       
       // For demo purposes, we'll generate some mock clicks
-      const clicks = conversions * 10 || 15; // Just for demo
+      const clicks = conversions * 10 || user?.stats?.totalClicks || 15; // Just for demo
       
       setStats({
         clicks,
@@ -69,7 +94,7 @@ export default function AffiliateDashboard() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  if (!affiliate) {
+  if (!user || !affiliate) {
     return (
       <div className="flex flex-col min-h-screen">
         <Header />

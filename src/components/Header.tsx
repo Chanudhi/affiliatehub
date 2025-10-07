@@ -10,19 +10,10 @@ const Header = () => {
 
   const handleAuthAction = () => {
     if (user) {
-      if (user.role === 'affiliate') {
-        window.location.href = '/dashboard';
-      } else if (user.role === 'admin') {
-        // For now, we'll redirect admin to dashboard as well
-        window.location.href = '/dashboard';
-      }
+      logout();
     } else {
-      window.location.href = '/register';
+      window.location.href = '/login';
     }
-  };
-
-  const handleShopAction = () => {
-    window.location.href = '/products';
   };
 
   const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
@@ -41,65 +32,92 @@ const Header = () => {
           </div>
           
           <nav className="hidden md:flex items-center gap-8">
-            <Link className="text-sm font-medium text-content-light dark:text-content-dark hover:text-cta dark:hover:text-cta transition-colors" href="/register">
+            <Link className="text-sm font-medium text-content-light dark:text-content-dark hover:text-cta dark:hover:text-cta transition-colors" href="/affiliates/register">
               Affiliate Program
             </Link>
             <Link className="text-sm font-medium text-content-light dark:text-content-dark hover:text-cta dark:hover:text-cta transition-colors" href="/blog">
               Blog
             </Link>
-            <Link className="text-sm font-medium text-content-light dark:text-content-dark hover:text-cta dark:hover:text-cta transition-colors" href="/products">
+            <Link className="text-sm font-medium text-content-light dark:text-content-dark hover:text-cta dark:hover:text-cta transition-colors" href="/store">
               Shop
             </Link>
           </nav>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
+            <Link className="relative p-2 text-content-light dark:text-content-dark hover:text-cta dark:hover:text-cta transition-colors" href="/cart">
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              {cartItemCount > 0 && (
+                <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-500 rounded-full">
+                  {cartItemCount}
+                </span>
+              )}
+            </Link>
+            
             {user ? (
-              <div className="flex items-center gap-3">
-                {/* Cart Icon with Count */}
-                <Link href="/cart" className="relative p-2 text-content-light dark:text-content-dark hover:text-cta transition-colors">
-                  <span className="material-symbols-outlined">shopping_cart</span>
-                  {cartItemCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-cta text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                      {cartItemCount}
+              <div className="relative group">
+                <button className="flex items-center gap-2 text-content-light dark:text-content-dark hover:text-cta dark:hover:text-cta transition-colors">
+                  <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                    <span className="text-primary font-bold text-sm">
+                      {user.name.charAt(0).toUpperCase()}
                     </span>
-                  )}
-                </Link>
+                  </div>
+                  <span className="hidden sm:inline text-sm font-medium">
+                    {user.name}
+                  </span>
+                </button>
                 
-                {/* User Menu */}
-                <div className="flex items-center gap-2">
-                  <button 
-                    onClick={handleAuthAction}
-                    className="px-4 py-2 text-sm font-bold text-white bg-cta rounded-lg hover:bg-cta-hover transition-colors"
-                  >
-                    {user.role === 'affiliate' ? 'Dashboard' : user.role === 'admin' ? 'Admin Panel' : 'Profile'}
-                  </button>
+                <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-background-dark rounded-lg shadow-lg border border-border-light dark:border-border-dark py-2 hidden group-hover:block z-50">
+                  {user.role === 'admin' && (
+                    <>
+                      <Link 
+                        href="/admin" 
+                        className="block px-4 py-2 text-sm text-content-light dark:text-content-dark hover:bg-background-light dark:hover:bg-background-dark"
+                      >
+                        Admin Dashboard
+                      </Link>
+                      <Link 
+                        href="/admin/orders" 
+                        className="block px-4 py-2 text-sm text-content-light dark:text-content-dark hover:bg-background-light dark:hover:bg-background-dark"
+                      >
+                        Order Management
+                      </Link>
+                      <Link 
+                        href="/admin/users" 
+                        className="block px-4 py-2 text-sm text-content-light dark:text-content-dark hover:bg-background-light dark:hover:bg-background-dark"
+                      >
+                        User Management
+                      </Link>
+                    </>
+                  )}
                   
-                  <button 
-                    onClick={() => {
-                      logout();
-                      window.location.href = '/';
-                    }}
-                    className="px-4 py-2 text-sm font-bold text-content-light dark:text-content-dark bg-background-light dark:bg-content-light/10 rounded-lg hover:bg-primary/10 transition-colors border border-border-light dark:border-border-dark"
+                  {user.role === 'affiliate' && (
+                    <>
+                      <Link 
+                        href="/affiliates/dashboard" 
+                        className="block px-4 py-2 text-sm text-content-light dark:text-content-dark hover:bg-background-light dark:hover:bg-background-dark"
+                      >
+                        Affiliate Dashboard
+                      </Link>
+                    </>
+                  )}
+                  
+                  <button
+                    onClick={handleAuthAction}
+                    className="block w-full text-left px-4 py-2 text-sm text-content-light dark:text-content-dark hover:bg-background-light dark:hover:bg-background-dark"
                   >
                     Sign Out
                   </button>
                 </div>
               </div>
             ) : (
-              <>
-                <button 
-                  onClick={handleAuthAction}
-                  className="px-4 py-2 text-sm font-bold text-white bg-cta rounded-lg hover:bg-cta-hover transition-colors"
-                >
-                  Join as Affiliate
-                </button>
-                <button 
-                  onClick={handleShopAction}
-                  className="px-4 py-2 text-sm font-bold text-primary bg-primary/10 dark:bg-primary/20 rounded-lg hover:bg-primary/20 dark:hover:bg-primary/30 transition-colors"
-                >
-                  Shop Now
-                </button>
-              </>
+              <button 
+                onClick={handleAuthAction}
+                className="px-4 py-2 text-sm font-bold text-primary bg-primary/10 dark:bg-primary/20 rounded-lg hover:bg-primary/20 dark:hover:bg-primary/30 transition-colors"
+              >
+                Sign In
+              </button>
             )}
           </div>
         </div>

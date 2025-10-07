@@ -89,6 +89,37 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.error('Error parsing saved user:', error);
         localStorage.removeItem('user');
       }
+    } else {
+      // Check if there's a current affiliate in localStorage
+      const currentAffiliate = localStorage.getItem('currentAffiliate');
+      if (currentAffiliate) {
+        try {
+          const affiliate = JSON.parse(currentAffiliate);
+          // Create a user object from the affiliate data
+          const affiliateUser: User = {
+            id: affiliate.id,
+            email: affiliate.email,
+            name: affiliate.name,
+            role: 'affiliate',
+            status: affiliate.status,
+            affiliateId: affiliate.id,
+            website: affiliate.website,
+            stats: {
+              totalEarnings: affiliate.earnings || 0,
+              pendingCommission: 0, // This would need to be calculated
+              conversionRate: affiliate.conversions && affiliate.clicks 
+                ? Math.round((affiliate.conversions / affiliate.clicks) * 100) 
+                : 0,
+              totalClicks: affiliate.clicks || 0,
+              totalOrders: affiliate.conversions || 0
+            }
+          };
+          setUser(affiliateUser);
+        } catch (error) {
+          console.error('Error parsing current affiliate:', error);
+          localStorage.removeItem('currentAffiliate');
+        }
+      }
     }
     setIsLoading(false);
   }, []);
@@ -99,12 +130,46 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1000));
     
+    // Check mock users first
     const foundUser = mockUsers.find(u => u.email === email && u.password === password);
     
     if (foundUser) {
       const { password: _, ...userWithoutPassword } = foundUser;
       setUser(userWithoutPassword);
       localStorage.setItem('user', JSON.stringify(userWithoutPassword));
+      setIsLoading(false);
+      return true;
+    }
+    
+    // Check affiliates in localStorage
+    const affiliates = JSON.parse(localStorage.getItem('affiliates') || '[]');
+    const foundAffiliate = affiliates.find((a: any) => a.email === email);
+    
+    if (foundAffiliate) {
+      // For demo purposes, we'll accept any password for affiliates
+      // In a real app, you'd have proper password validation
+      const affiliateUser: User = {
+        id: foundAffiliate.id,
+        email: foundAffiliate.email,
+        name: foundAffiliate.name,
+        role: 'affiliate',
+        status: foundAffiliate.status,
+        affiliateId: foundAffiliate.id,
+        website: foundAffiliate.website,
+        stats: {
+          totalEarnings: foundAffiliate.earnings || 0,
+          pendingCommission: 0,
+          conversionRate: foundAffiliate.conversions && foundAffiliate.clicks 
+            ? Math.round((foundAffiliate.conversions / affiliate.clicks) * 100) 
+            : 0,
+          totalClicks: foundAffiliate.clicks || 0,
+          totalOrders: foundAffiliate.conversions || 0
+        }
+      };
+      
+      setUser(affiliateUser);
+      localStorage.setItem('user', JSON.stringify(affiliateUser));
+      localStorage.setItem('currentAffiliate', JSON.stringify(foundAffiliate));
       setIsLoading(false);
       return true;
     }
@@ -116,6 +181,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = () => {
     setUser(null);
     localStorage.removeItem('user');
+    localStorage.removeItem('currentAffiliate');
   };
 
   const register = async (userData: Partial<User> & { password: string }): Promise<boolean> => {
@@ -126,7 +192,10 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
     
     // Check if user already exists
     const existingUser = mockUsers.find(u => u.email === userData.email);
-    if (existingUser) {
+    const affiliates = JSON.parse(localStorage.getItem('affiliates') || '[]');
+    const existingAffiliate = affiliates.find((a: any) => a.email === userData.email);
+    
+    if (existingUser || existingAffiliate) {
       setIsLoading(false);
       return false;
     }
@@ -151,15 +220,26 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } : undefined
     };
     
-    mockUsers.push(newUser);
-    
-    // Auto-login if not affiliate (or if affiliate is auto-approved)
-    if (userData.role !== 'affiliate') {
-      const { password: _, ...userWithoutPassword } = newUser;
-      setUser(userWithoutPassword);
-      localStorage.setItem('user', JSON.stringify(userWithoutPassword));
+    if (userData.role === 'affiliate') {
+      // Add to affiliates in localStorage
+      const newAffiliate = {
+        id: newUser.affiliateId,
+        name: newUser.name,
+        email: newUser.email,
+        website: newUser.website,
+        paymentInfo: newUser.paymentInfo?.paypal || '',
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+        clicks: 0,
+        conversions: 0,
+        earnings: 0
+      };
+      
+      affiliates.push(newAffiliate);
+      localStorage.setItem('affiliates', JSON.stringify(affiliates));
     }
     
+    mockUsers.push(newUser);
     setIsLoading(false);
     return true;
   };
@@ -167,8 +247,25 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateUser = (updates: Partial<User>) => {
     if (user) {
       const updatedUser = { ...user, ...updates };
-      setUser(updatedUser);
+      setUser(updatedUser as User);
       localStorage.setItem('user', JSON.stringify(updatedUser));
+      
+      // If this is an affiliate, also update in affiliates list
+      if (user.role === 'affiliate' && user.affiliateId) {
+        const affiliates = JSON.parse(localStorage.getItem('affiliates') || '[]');
+        const affiliateIndex = affiliates.findIndex((a: any) => a.id === user.affiliateId);
+        
+        if (affiliateIndex !== -1) {
+          affiliates[affiliateIndex] = {
+            ...affiliates[affiliateIndex],
+            ...updates
+          };
+          localStorage.setItem('affiliates', JSON.stringify(affiliates));
+          
+          // Also update currentAffiliate
+          localStorage.setItem('currentAffiliate', JSON.stringify(affiliates[affiliateIndex]));
+        }
+      }
     }
   };
 

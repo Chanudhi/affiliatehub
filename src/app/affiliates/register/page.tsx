@@ -15,6 +15,7 @@ export default function AffiliateRegister() {
   });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [affiliateId, setAffiliateId] = useState("");
   const router = useRouter();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -51,6 +52,7 @@ export default function AffiliateRegister() {
       
       // Generate affiliate ID
       const affiliateId = generateAffiliateId();
+      setAffiliateId(affiliateId);
       
       // Create affiliate profile
       const affiliateProfile = {
@@ -76,7 +78,7 @@ export default function AffiliateRegister() {
       // Redirect to dashboard after success
       setTimeout(() => {
         router.push('/affiliates/dashboard');
-      }, 2000);
+      }, 3000);
     } catch (err) {
       setError('Failed to register. Please try again.');
     }
@@ -98,9 +100,20 @@ export default function AffiliateRegister() {
           </div>
           
           {success ? (
-            <div className="rounded-lg bg-cta/10 p-4 text-center">
-              <p className="text-cta font-medium">
-                Registration successful! Redirecting to your dashboard...
+            <div className="rounded-lg bg-green-50 dark:bg-green-900/20 p-6 text-center">
+              <div className="rounded-full bg-green-100 dark:bg-green-900/30 w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                <svg className="h-8 w-8 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-bold text-green-800 dark:text-green-200 mb-2">
+                Registration Successful!
+              </h3>
+              <p className="text-green-700 dark:text-green-300 mb-4">
+                Your affiliate ID is: <span className="font-mono font-bold">{affiliateId}</span>
+              </p>
+              <p className="text-green-700 dark:text-green-300">
+                Your application is pending approval. You will be redirected to your dashboard shortly...
               </p>
             </div>
           ) : (

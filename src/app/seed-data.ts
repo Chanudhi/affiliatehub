@@ -12,7 +12,7 @@ export const seedData = () => {
     {
       id: "AFF-ABC123",
       name: "John Doe",
-      email: "john@example.com",
+      email: "affiliate@example.com",
       website: "https://johndoe.com",
       paymentInfo: "john@example.com",
       status: "approved",
