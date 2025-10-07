@@ -160,7 +160,7 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
           totalEarnings: foundAffiliate.earnings || 0,
           pendingCommission: 0,
           conversionRate: foundAffiliate.conversions && foundAffiliate.clicks 
-            ? Math.round((foundAffiliate.conversions / affiliate.clicks) * 100) 
+            ? Math.round((foundAffiliate.conversions / foundAffiliate.clicks) * 100) 
             : 0,
           totalClicks: foundAffiliate.clicks || 0,
           totalOrders: foundAffiliate.conversions || 0

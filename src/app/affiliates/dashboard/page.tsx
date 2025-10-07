@@ -109,6 +109,41 @@ export default function AffiliateDashboard() {
     );
   }
 
+  // Show message if affiliate is not approved
+  if (affiliate.status !== 'approved') {
+    return (
+      <div className="flex flex-col min-h-screen">
+        <Header />
+        <main className="flex-grow flex items-center justify-center p-4">
+          <div className="max-w-md w-full rounded-lg bg-white dark:bg-background-dark shadow-sm border border-border-light dark:border-border-dark p-8 text-center">
+            <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-yellow-100 dark:bg-yellow-900/30">
+              <svg className="h-8 w-8 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <h3 className="mt-4 text-xl font-bold text-content-light dark:text-content-dark">
+              Account Pending Approval
+            </h3>
+            <p className="mt-2 text-subtle-light dark:text-subtle-dark">
+              {affiliate.status === 'pending' 
+                ? 'Your affiliate account is currently pending approval. Please wait for an admin to review your application.' 
+                : 'Your affiliate account has been rejected. Please contact support for more information.'}
+            </p>
+            <div className="mt-6">
+              <button
+                onClick={() => router.push('/')}
+                className="px-4 py-2 bg-primary hover:bg-primary/90 text-white font-medium rounded-lg transition-colors"
+              >
+                Back to Home
+              </button>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
