@@ -24,10 +24,10 @@ export default function Home() {
                 Connect with top brands, publish engaging content, and sell products online. AffiliateHub Pro empowers affiliates, content creators, and e-commerce stores to thrive.
               </p>
               <div className="mt-10 flex flex-wrap gap-4 justify-center">
-                <Link href="/register" className="px-8 py-3 text-base font-bold text-white bg-cta rounded-lg hover:bg-cta-hover transition-transform transform hover:scale-105">
+                <Link href="/affiliates/register" className="px-8 py-3 text-base font-bold text-white bg-cta rounded-lg hover:bg-cta-hover transition-transform transform hover:scale-105">
                   Join as Affiliate
                 </Link>
-                <Link href="/products" className="px-8 py-3 text-base font-bold text-primary bg-background-light dark:bg-background-dark rounded-lg hover:bg-background-light/90 dark:hover:bg-background-dark/90 transition-transform transform hover:scale-105">
+                <Link href="/store" className="px-8 py-3 text-base font-bold text-primary bg-background-light rounded-lg hover:bg-background-light/90 transition-transform transform hover:scale-105">
                   Shop Now
                 </Link>
               </div>
@@ -36,56 +36,145 @@ export default function Home() {
         </section>
 
         {/* Features Section */}
-        <section className="py-16 sm:py-24 bg-background-light dark:bg-background-dark">
+        <section className="py-16 sm:py-24 bg-background-light">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto">
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-content-light dark:text-content-dark">
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-content-light">
                 Everything you need to succeed
               </h2>
-              <p className="mt-4 text-lg text-subtle-light dark:text-subtle-dark">
+              <p className="mt-4 text-lg text-subtle-light">
                 AffiliateHub Pro offers a comprehensive suite of tools to help you grow your online presence and revenue.
               </p>
             </div>
             <div className="mt-12 grid gap-8 md:grid-cols-3">
-              <div className="p-8 bg-white dark:bg-content-light/10 rounded-xl border border-border-light dark:border-border-dark shadow-sm">
+              <div className="p-8 bg-white rounded-xl border border-border-light shadow-sm">
                 <span className="material-symbols-outlined text-4xl text-cta">groups</span>
-                <h3 className="mt-4 text-xl font-bold text-content-light dark:text-content-dark">Affiliate Management</h3>
-                <p className="mt-2 text-subtle-light dark:text-subtle-dark">
-                  Track clicks, conversions, and commissions with our powerful affiliate dashboard.
+                <h3 className="mt-4 text-xl font-bold text-content-light">Affiliate Program</h3>
+                <p className="mt-2 text-subtle-light">
+                  Connect with leading brands and promote their products through your unique affiliate links.
                 </p>
+                <div className="mt-4">
+                  <Link href="/affiliates/register" className="text-cta font-medium hover:underline">
+                    Join Program
+                  </Link>
+                </div>
               </div>
-              <div className="p-8 bg-white dark:bg-content-light/10 rounded-xl border border-border-light dark:border-border-dark shadow-sm">
-                <span className="material-symbols-outlined text-4xl text-cta">edit</span>
-                <h3 className="mt-4 text-xl font-bold text-content-light dark:text-content-dark">Content Creation</h3>
-                <p className="mt-2 text-subtle-light dark:text-subtle-dark">
-                  Create and manage blog posts with our easy-to-use editor and publishing tools.
+              <div className="p-8 bg-white rounded-xl border border-border-light shadow-sm">
+                <span className="material-symbols-outlined text-4xl text-cta">article</span>
+                <h3 className="mt-4 text-xl font-bold text-content-light">Blog Content</h3>
+                <p className="mt-2 text-subtle-light">
+                  Create and publish engaging blog content directly on our platform, reaching a wider audience.
                 </p>
+                <div className="mt-4">
+                  <Link href="/blog" className="text-cta font-medium hover:underline">
+                    Read Articles
+                  </Link>
+                </div>
               </div>
-              <div className="p-8 bg-white dark:bg-content-light/10 rounded-xl border border-border-light dark:border-border-dark shadow-sm">
-                <span className="material-symbols-outlined text-4xl text-cta">storefront</span>
-                <h3 className="mt-4 text-xl font-bold text-content-light dark:text-content-dark">E-commerce Store</h3>
-                <p className="mt-2 text-subtle-light dark:text-subtle-dark">
-                  Sell products online with our integrated e-commerce platform.
+              <div className="p-8 bg-white rounded-xl border border-border-light shadow-sm">
+                <span className="material-symbols-outlined text-4xl text-cta">shopping_cart</span>
+                <h3 className="mt-4 text-xl font-bold text-content-light">Shop</h3>
+                <p className="mt-2 text-subtle-light">
+                  Sell products directly through your own online store, integrated seamlessly with our affiliate network.
                 </p>
+                <div className="mt-4">
+                  <Link href="/store" className="text-cta font-medium hover:underline">
+                    Browse Store
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* CTA Section */}
-        <section className="py-16 sm:py-24 bg-primary">
+        {/* Blog Preview Section */}
+        <section className="py-16 sm:py-24 bg-white">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl mx-auto text-center">
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
-                Ready to start your journey?
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-content-light text-center">Latest Blog Posts</h2>
+            <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+              <div className="group flex flex-col overflow-hidden rounded-xl border border-border-light shadow-sm">
+                <div className="flex-shrink-0">
+                  <div className="bg-gray-200 border-2 border-dashed rounded-xl w-full h-48" />
+                </div>
+                <div className="flex-1 bg-background-light p-6 flex flex-col justify-between">
+                  <div className="flex-1">
+                    <p className="text-xl font-semibold text-content-light">5 Tips for Effective Affiliate Marketing</p>
+                    <p className="mt-3 text-base text-subtle-light">Learn how to maximize your affiliate earnings with these proven strategies.</p>
+                  </div>
+                </div>
+              </div>
+              <div className="group flex flex-col overflow-hidden rounded-xl border border-border-light shadow-sm">
+                <div className="flex-shrink-0">
+                  <div className="bg-gray-200 border-2 border-dashed rounded-xl w-full h-48" />
+                </div>
+                <div className="flex-1 bg-background-light p-6 flex flex-col justify-between">
+                  <div className="flex-1">
+                    <p className="text-xl font-semibold text-content-light">The Ultimate Guide to Content Creation</p>
+                    <p className="mt-3 text-base text-subtle-light">Master the art of creating content that resonates with your audience and drives engagement.</p>
+                  </div>
+                </div>
+              </div>
+              <div className="group flex flex-col overflow-hidden rounded-xl border border-border-light shadow-sm">
+                <div className="flex-shrink-0">
+                  <div className="bg-gray-200 border-2 border-dashed rounded-xl w-full h-48" />
+                </div>
+                <div className="flex-1 bg-background-light p-6 flex flex-col justify-between">
+                  <div className="flex-1">
+                    <p className="text-xl font-semibold text-content-light">Boosting Your E-commerce Sales with SEO</p>
+                    <p className="mt-3 text-base text-subtle-light">Increase your online store's visibility and attract more customers with effective SEO techniques.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Featured Product Section */}
+        <section className="py-16 sm:py-24 bg-background-light">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-content-light">
+                Featured Product
               </h2>
-              <p className="mt-4 text-lg text-white/90">
-                Join thousands of affiliates and creators who are already growing with AffiliateHub Pro.
+              <p className="mt-4 text-lg text-subtle-light">
+                Check out our most popular product, perfect for affiliates to promote.
               </p>
-              <div className="mt-8">
-                <Link href="/register" className="inline-block px-8 py-3 text-base font-bold text-primary bg-white rounded-lg hover:bg-white/90 transition-transform transform hover:scale-105">
-                  Get Started Today
-                </Link>
+            </div>
+            <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden md:flex">
+              <div className="md:flex-shrink-0">
+                <div className="bg-gray-200 border-2 border-dashed rounded-xl w-full md:w-64 h-64" />
+              </div>
+              <div className="p-8 flex flex-col justify-center">
+                <h3 className="text-2xl font-bold text-content-light">Eco-Friendly Water Bottle</h3>
+                <p className="mt-2 text-subtle-light">
+                  Stay hydrated and help the planet with our reusable water bottle. Made from sustainable materials.
+                </p>
+                <div className="mt-6 flex items-center justify-between">
+                  <p className="text-3xl font-bold text-highlight">$24.99</p>
+                  <Link href="/store/product/prod-1" className="px-6 py-2 text-sm font-bold text-white bg-cta rounded-lg hover:bg-cta-hover transition-colors">
+                    Buy Now
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Statistics Section */}
+        <section className="py-16 sm:py-24 bg-white">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+              <div className="p-8 bg-background-light rounded-xl">
+                <p className="text-4xl font-extrabold text-primary">10,000+</p>
+                <p className="mt-2 text-lg font-medium text-subtle-light">Affiliates</p>
+              </div>
+              <div className="p-8 bg-background-light rounded-xl">
+                <p className="text-4xl font-extrabold text-primary">5,000+</p>
+                <p className="mt-2 text-lg font-medium text-subtle-light">Content Creators</p>
+              </div>
+              <div className="p-8 bg-background-light rounded-xl">
+                <p className="text-4xl font-extrabold text-primary">2,000+</p>
+                <p className="mt-2 text-lg font-medium text-subtle-light">E-commerce Stores</p>
               </div>
             </div>
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useData } from "@/contexts/DataContext";
 import Header from "@/components/Header";
@@ -16,7 +16,7 @@ export default function StoreProduct() {
   // Mock product data - in a real app, this would be fetched from an API
   const mockProducts = [
     {
-      id: "1",
+      id: "prod-1",
       name: "Eco-Friendly Water Bottle",
       price: 24.99,
       description: "Stay hydrated and help the planet with our reusable water bottle. Made from sustainable materials with a leak-proof design.",
@@ -33,7 +33,7 @@ export default function StoreProduct() {
       ]
     },
     {
-      id: "2",
+      id: "prod-2",
       name: "Wireless Noise-Canceling Headphones",
       price: 199.99,
       description: "Experience immersive sound with our wireless noise-canceling headphones. Perfect for travel, work, or relaxation, these headphones deliver crystal-clear audio and block out distractions.",
@@ -46,6 +46,22 @@ export default function StoreProduct() {
       ],
       images: [
         "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+      ]
+    },
+    {
+      id: "prod-3",
+      name: "Fitness Tracker Watch",
+      price: 49.99,
+      description: "Track your steps, heart rate, and sleep patterns with our advanced fitness watch.",
+      features: [
+        "24/7 heart rate monitoring",
+        "Sleep quality analysis",
+        "Water resistant up to 50m",
+        "7-day battery life",
+        "Smartphone notifications"
+      ],
+      images: [
+        "https://lh3.googleusercontent.com/aida-public/AB6AXuDzbjoRw3Y6yT55amb2_HXv5xh8fqKgI5G1Gxqjkj1J6vo93N3oq7GsonpqD7BL3oLa420L0C8LOtWAa8RddAbHCU7s2fmE2UeefsDqMK8z-VKMlP3lp1LCNVdQqcUILODI0ZmarlP8sWFIG2J4m6JiKQNtMa4Wf77VbJKl7xbQJ0RQrjCRsIDBcjrQi-GeaBiGFjrk1xFIsquKnxsXGtG1wqNdwWNQWXIB_5lszNrarjRKS2T_vx5xXFMjx2MZxlHCvXRoINZHZnk"
       ]
     }
   ];
@@ -78,59 +94,55 @@ export default function StoreProduct() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
           <nav className="mb-8">
-            <div className="flex items-center text-sm text-subtle-light dark:text-subtle-dark">
+            <div className="flex items-center text-sm text-subtle-light">
               <Link href="/" className="hover:text-cta transition-colors">Home</Link>
               <span className="mx-2">›</span>
               <Link href="/store" className="hover:text-cta transition-colors">Store</Link>
               <span className="mx-2">›</span>
-              <span className="text-content-light dark:text-content-dark">{currentProduct.name}</span>
+              <span className="text-content-light">{currentProduct.name}</span>
             </div>
           </nav>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Product Images */}
             <div>
-              <div className="aspect-square w-full rounded-xl bg-background-light dark:bg-background-dark overflow-hidden">
-                <img 
-                  src={currentProduct.images[0]} 
-                  alt={currentProduct.name}
-                  className="w-full h-full object-cover"
-                />
+              <div className="aspect-square w-full rounded-xl bg-background-light overflow-hidden">
+                <div className="bg-gray-200 border-2 border-dashed rounded-xl w-full h-full" />
               </div>
             </div>
             
             {/* Product Info */}
             <div>
-              <h1 className="text-3xl font-bold text-content-light dark:text-content-dark">
+              <h1 className="text-3xl font-bold text-content-light">
                 {currentProduct.name}
               </h1>
               
               <div className="mt-4">
-                <span className="text-3xl font-bold text-primary">
+                <span className="text-3xl font-bold text-highlight">
                   ${currentProduct.price.toFixed(2)}
                 </span>
               </div>
               
               <div className="mt-6">
-                <p className="text-subtle-light dark:text-subtle-dark">
+                <p className="text-subtle-light">
                   {currentProduct.description}
                 </p>
               </div>
               
               <div className="mt-8">
                 <div className="flex items-center gap-4">
-                  <div className="flex items-center border border-border-light dark:border-border-dark rounded-lg">
+                  <div className="flex items-center border border-border-light rounded-lg">
                     <button 
-                      className="px-4 py-2 text-content-light dark:text-content-dark hover:bg-background-light/50 dark:hover:bg-background-dark/50"
+                      className="px-4 py-2 text-content-light hover:bg-background-light/50"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     >
                       -
                     </button>
-                    <span className="px-4 py-2 text-content-light dark:text-content-dark">
+                    <span className="px-4 py-2 text-content-light">
                       {quantity}
                     </span>
                     <button 
-                      className="px-4 py-2 text-content-light dark:text-content-dark hover:bg-background-light/50 dark:hover:bg-background-dark/50"
+                      className="px-4 py-2 text-content-light hover:bg-background-light/50"
                       onClick={() => setQuantity(quantity + 1)}
                     >
                       +
@@ -138,7 +150,7 @@ export default function StoreProduct() {
                   </div>
                   
                   <button
-                    className="flex-1 px-6 py-3 bg-primary hover:bg-primary/90 text-white font-medium rounded-lg transition-colors"
+                    className="flex-1 px-6 py-3 bg-cta hover:bg-cta-hover text-white font-medium rounded-lg transition-colors"
                     onClick={handleAddToCart}
                   >
                     Add to Cart
@@ -147,15 +159,15 @@ export default function StoreProduct() {
               </div>
               
               <div className="mt-8">
-                <div className="border-b border-border-light dark:border-border-dark">
+                <div className="border-b border-border-light">
                   <nav className="-mb-px flex space-x-8">
                     {tabs.map((tab) => (
                       <button
                         key={tab.id}
                         className={`py-4 px-1 text-sm font-medium border-b-2 ${
                           activeTab === tab.id
-                            ? 'border-primary text-primary'
-                            : 'border-transparent text-subtle-light dark:text-subtle-dark hover:text-content-light dark:hover:text-content-dark hover:border-border-light dark:hover:border-border-dark'
+                            ? 'border-cta text-cta'
+                            : 'border-transparent text-subtle-light hover:text-content-light hover:border-border-light'
                         }`}
                         onClick={() => setActiveTab(tab.id)}
                       >
@@ -167,17 +179,17 @@ export default function StoreProduct() {
                 
                 <div className="py-6">
                   {activeTab === 'description' && (
-                    <div className="prose max-w-none text-content-light dark:text-content-dark">
+                    <div className="prose max-w-none text-content-light">
                       <p>{currentProduct.description}</p>
                     </div>
                   )}
                   
                   {activeTab === 'features' && (
-                    <div className="prose max-w-none text-content-light dark:text-content-dark">
+                    <div className="prose max-w-none text-content-light">
                       <ul className="space-y-2">
                         {currentProduct.features.map((feature, index) => (
                           <li key={index} className="flex items-start">
-                            <span className="text-primary mr-2">✓</span>
+                            <span className="text-cta mr-2">✓</span>
                             {feature}
                           </li>
                         ))}
@@ -186,7 +198,7 @@ export default function StoreProduct() {
                   )}
                   
                   {activeTab === 'reviews' && (
-                    <div className="text-content-light dark:text-content-dark">
+                    <div className="text-content-light">
                       <p>No reviews yet. Be the first to review this product!</p>
                     </div>
                   )}

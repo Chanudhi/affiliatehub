@@ -1,262 +1,220 @@
 "use client";
 
-import Link from "next/link";
-import { useState, useEffect } from "react";
-import { useUser } from "@/contexts/UserContext";
-import { useRouter } from "next/navigation";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import { useState, useEffect } from 'react';
+import { useAffiliate } from '@/contexts/AffiliateContext';
+import { useToast } from '@/contexts/ToastContext';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import Button from '@/components/Button';
 
 export default function AffiliateDashboard() {
-  const { user } = useUser();
-  const [affiliate, setAffiliate] = useState<any>(null);
-  const [referralLink, setReferralLink] = useState("");
-  const [copied, setCopied] = useState(false);
-  const [stats, setStats] = useState({
-    clicks: 0,
-    conversions: 0,
-    earnings: 0,
-    pendingEarnings: 0,
-    paidEarnings: 0
-  });
-  const router = useRouter();
+  const { affiliate } = useAffiliate();
+  const { showToast } = useToast();
+  const [affiliateLink, setAffiliateLink] = useState('');
 
   useEffect(() => {
-    // Check if user is logged in and is an affiliate
-    if (!user) {
-      router.push('/login');
-      return;
+    if (affiliate) {
+      const link = `${window.location.origin}/store?ref=${affiliate.id}`;
+      setAffiliateLink(link);
     }
-    
-    if (user.role !== 'affiliate') {
-      router.push('/');
-      return;
-    }
-    
-    // Get affiliate data from localStorage
-    const currentAffiliate = JSON.parse(localStorage.getItem('currentAffiliate') || 'null');
-    if (!currentAffiliate) {
-      router.push('/affiliates/register');
-      return;
-    }
-    
-    setAffiliate(currentAffiliate);
-    
-    // Generate referral link
-    const domain = typeof window !== 'undefined' ? window.location.origin : 'https://yourdomain.com';
-    setReferralLink(`${domain}/store/product/1?ref=${currentAffiliate.id}`);
-    
-    // Set stats from user data
-    if (user.stats) {
-      const totalEarnings = user.stats.totalEarnings;
-      setStats({
-        clicks: user.stats.totalClicks,
-        conversions: user.stats.totalOrders,
-        earnings: totalEarnings,
-        pendingEarnings: totalEarnings * 0.3, // 30% pending
-        paidEarnings: totalEarnings * 0.7 // 70% paid
-      });
-    }
-    
-    // Load additional stats from localStorage
-    loadStats(currentAffiliate.id);
-  }, [user, router]);
-
-  const loadStats = (affiliateId: string) => {
-    // Simulate API call delay
-    setTimeout(() => {
-      // Get orders from localStorage
-      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
-      
-      // Filter orders for this affiliate
-      const affiliateOrders = orders.filter((order: any) => order.affiliateId === affiliateId);
-      
-      // Calculate stats
-      const conversions = affiliateOrders.length;
-      const totalEarnings = affiliateOrders.reduce((sum: number, order: any) => sum + (order.commission || 0), 0);
-      
-      // For demo purposes, we'll generate some mock clicks
-      const clicks = conversions * 10 || user?.stats?.totalClicks || 15; // Just for demo
-      
-      setStats({
-        clicks,
-        conversions,
-        earnings: totalEarnings,
-        pendingEarnings: totalEarnings * 0.3, // 30% pending
-        paidEarnings: totalEarnings * 0.7 // 70% paid
-      });
-    }, 500);
-  };
+  }, [affiliate]);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(referralLink);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    navigator.clipboard.writeText(affiliateLink);
+    showToast('Affiliate link copied to clipboard!', 'success');
   };
 
-  if (!user || !affiliate) {
+  if (!affiliate) {
     return (
-      <div className="flex flex-col min-h-screen">
+      <>
         <Header />
-        <main className="flex-grow flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-content-light dark:text-content-dark">Loading dashboard...</p>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  // Show message if affiliate is not approved
-  if (affiliate.status !== 'approved') {
-    return (
-      <div className="flex flex-col min-h-screen">
-        <Header />
-        <main className="flex-grow flex items-center justify-center p-4">
-          <div className="max-w-md w-full rounded-lg bg-white dark:bg-background-dark shadow-sm border border-border-light dark:border-border-dark p-8 text-center">
-            <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-yellow-100 dark:bg-yellow-900/30">
-              <svg className="h-8 w-8 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-            <h3 className="mt-4 text-xl font-bold text-content-light dark:text-content-dark">
-              Account Pending Approval
-            </h3>
-            <p className="mt-2 text-subtle-light dark:text-subtle-dark">
-              {affiliate.status === 'pending' 
-                ? 'Your affiliate account is currently pending approval. Please wait for an admin to review your application.' 
-                : 'Your affiliate account has been rejected. Please contact support for more information.'}
-            </p>
-            <div className="mt-6">
-              <button
-                onClick={() => router.push('/')}
-                className="px-4 py-2 bg-primary hover:bg-primary/90 text-white font-medium rounded-lg transition-colors"
-              >
-                Back to Home
-              </button>
+        <main className="flex-grow py-16">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl mx-auto text-center">
+              <h1 className="text-3xl font-bold text-content-light dark:text-content-dark">Affiliate Dashboard</h1>
+              <p className="mt-4 text-lg text-subtle-light dark:text-subtle-dark">
+                You need to be logged in as an affiliate to view this page.
+              </p>
+              <div className="mt-8">
+                <Button 
+                  variant="cta" 
+                  size="lg"
+                  onClick={() => window.location.href = '/affiliates/register'}
+                >
+                  Register as Affiliate
+                </Button>
+              </div>
             </div>
           </div>
         </main>
         <Footer />
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <>
       <Header />
       
-      <main className="flex-grow p-4 sm:p-6 lg:p-8">
-        <div className="max-w-7xl mx-auto">
+      <main className="flex-grow py-8">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
             <h1 className="text-3xl font-bold text-content-light dark:text-content-dark">Affiliate Dashboard</h1>
-            <p className="text-subtle-light dark:text-subtle-dark mt-2">
+            <p className="mt-2 text-subtle-light dark:text-subtle-dark">
               Welcome back, {affiliate.name}!
             </p>
           </div>
-          
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <div className="bg-white dark:bg-background-dark p-6 rounded-xl shadow-sm border border-border-light dark:border-border-dark">
-              <div className="flex items-center">
-                <div className="rounded-lg bg-primary/10 p-3">
-                  <svg className="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+
+          {affiliate.status === 'pending' ? (
+            <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-6 mb-8">
+              <div className="flex items-start">
+                <span className="flex-shrink-0 mr-3 text-yellow-500">
+                  <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                   </svg>
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-sm font-medium text-subtle-light dark:text-subtle-dark">Total Clicks</h3>
-                  <p className="text-2xl font-bold text-content-light dark:text-content-dark">{stats.clicks}</p>
+                </span>
+                <div>
+                  <h3 className="text-lg font-medium text-yellow-800 dark:text-yellow-200">Application Pending</h3>
+                  <p className="mt-2 text-yellow-700 dark:text-yellow-300">
+                    Your affiliate application is currently under review. You will receive an email notification once your application is approved.
+                    In the meantime, you can generate and share your affiliate link, but you won't be able to earn commissions until your application is approved.
+                  </p>
                 </div>
               </div>
             </div>
-            
-            <div className="bg-white dark:bg-background-dark p-6 rounded-xl shadow-sm border border-border-light dark:border-border-dark">
-              <div className="flex items-center">
-                <div className="rounded-lg bg-cta/10 p-3">
-                  <svg className="h-6 w-6 text-cta" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          ) : affiliate.status === 'approved' ? (
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 mb-8">
+              <div className="flex items-start">
+                <span className="flex-shrink-0 mr-3 text-green-500">
+                  <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-sm font-medium text-subtle-light dark:text-subtle-dark">Conversions</h3>
-                  <p className="text-2xl font-bold text-content-light dark:text-content-dark">{stats.conversions}</p>
+                </span>
+                <div>
+                  <h3 className="text-lg font-medium text-green-800 dark:text-green-200">Account Approved</h3>
+                  <p className="mt-2 text-green-700 dark:text-green-300">
+                    Your affiliate account has been approved! You can now start earning commissions by promoting our products.
+                  </p>
                 </div>
               </div>
             </div>
-            
-            <div className="bg-white dark:bg-background-dark p-6 rounded-xl shadow-sm border border-border-light dark:border-border-dark">
-              <div className="flex items-center">
-                <div className="rounded-lg bg-green-500/10 p-3">
-                  <svg className="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          ) : (
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-8">
+              <div className="flex items-start">
+                <span className="flex-shrink-0 mr-3 text-red-500">
+                  <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                   </svg>
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-sm font-medium text-subtle-light dark:text-subtle-dark">Total Earnings</h3>
-                  <p className="text-2xl font-bold text-content-light dark:text-content-dark">${stats.earnings.toFixed(2)}</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-white dark:bg-background-dark p-6 rounded-xl shadow-sm border border-border-light dark:border-border-dark">
-              <div className="flex items-center">
-                <div className="rounded-lg bg-blue-500/10 p-3">
-                  <svg className="h-6 w-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                  </svg>
-                </div>
-                <div className="ml-4">
-                  <h3 className="text-sm font-medium text-subtle-light dark:text-subtle-dark">Pending</h3>
-                  <p className="text-2xl font-bold text-content-light dark:text-content-dark">${stats.pendingEarnings.toFixed(2)}</p>
+                </span>
+                <div>
+                  <h3 className="text-lg font-medium text-red-800 dark:text-red-200">Application Rejected</h3>
+                  <p className="mt-2 text-red-700 dark:text-red-300">
+                    Unfortunately, your affiliate application has been rejected. Please contact support for more information.
+                  </p>
                 </div>
               </div>
             </div>
-          </div>
-          
-          {/* Referral Link */}
-          <div className="bg-white dark:bg-background-dark rounded-xl shadow-sm border border-border-light dark:border-border-dark p-6 mb-8">
-            <h2 className="text-xl font-bold text-content-light dark:text-content-dark mb-4">Your Referral Link</h2>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-grow">
-                <input
-                  className="w-full px-4 py-3 text-content-light dark:text-content-dark bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-                  readOnly
-                  type="text"
-                  value={referralLink}
-                />
-              </div>
-              <button
-                className="px-6 py-3 bg-primary hover:bg-primary/90 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
-                onClick={copyToClipboard}
-              >
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                {copied ? 'Copied!' : 'Copy Link'}
-              </button>
-            </div>
-            <p className="mt-3 text-sm text-subtle-light dark:text-subtle-dark">
-              Share this link with your audience to start earning commissions.
-            </p>
-          </div>
-          
-          {/* Chart Placeholder */}
-          <div className="bg-white dark:bg-background-dark rounded-xl shadow-sm border border-border-light dark:border-border-dark p-6">
-            <h2 className="text-xl font-bold text-content-light dark:text-content-dark mb-4">Performance Overview</h2>
-            <div className="h-80 flex items-center justify-center bg-background-light/50 dark:bg-background-dark/50 rounded-lg">
-              <div className="text-center">
-                <svg className="h-16 w-16 mx-auto text-subtle-light dark:text-subtle-dark" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <p className="mt-4 text-subtle-light dark:text-subtle-dark">
-                  Performance charts would appear here
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
+              <div className="bg-white dark:bg-content-light/10 rounded-xl border border-border-light dark:border-border-dark shadow-sm p-6">
+                <h2 className="text-xl font-bold text-content-light dark:text-content-dark">Your Affiliate Link</h2>
+                <p className="mt-2 text-subtle-light dark:text-subtle-dark">
+                  Share this link with your audience to earn commissions
                 </p>
-                <p className="text-xs text-subtle-light/70 dark:text-subtle-dark/70 mt-2">
-                  (Chart.js or Recharts integration would go here)
-                </p>
+                
+                <div className="mt-4 flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={affiliateLink}
+                    readOnly
+                    className="flex-grow px-4 py-2 rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark text-content-light dark:text-content-dark shadow-sm"
+                  />
+                  <Button
+                    onClick={copyToClipboard}
+                    variant="cta"
+                  >
+                    Copy Link
+                  </Button>
+                </div>
+                
+                <div className="mt-6">
+                  <h3 className="font-medium text-content-light dark:text-content-dark">Tips for Success</h3>
+                  <ul className="mt-2 space-y-2 text-subtle-light dark:text-subtle-dark">
+                    <li className="flex items-start">
+                      <span className="flex-shrink-0 mr-2 text-cta">•</span>
+                      <span>Share your link on social media platforms</span>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="flex-shrink-0 mr-2 text-cta">•</span>
+                      <span>Create content showcasing our products</span>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="flex-shrink-0 mr-2 text-cta">•</span>
+                      <span>Engage with your audience authentically</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div className="mt-8 bg-white dark:bg-content-light/10 rounded-xl border border-border-light dark:border-border-dark shadow-sm p-6">
+                <h2 className="text-xl font-bold text-content-light dark:text-content-dark">Performance Overview</h2>
+                
+                <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="bg-background-light dark:bg-background-dark rounded-lg p-4 text-center">
+                    <div className="text-2xl font-bold text-primary">{affiliate.clicks}</div>
+                    <div className="mt-1 text-sm text-subtle-light dark:text-subtle-dark">Total Clicks</div>
+                  </div>
+                  
+                  <div className="bg-background-light dark:bg-background-dark rounded-lg p-4 text-center">
+                    <div className="text-2xl font-bold text-primary">{affiliate.conversions}</div>
+                    <div className="mt-1 text-sm text-subtle-light dark:text-subtle-dark">Conversions</div>
+                  </div>
+                  
+                  <div className="bg-background-light dark:bg-background-dark rounded-lg p-4 text-center">
+                    <div className="text-2xl font-bold text-primary">${affiliate.earnings.toFixed(2)}</div>
+                    <div className="mt-1 text-sm text-subtle-light dark:text-subtle-dark">Earnings</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <div className="bg-white dark:bg-content-light/10 rounded-xl border border-border-light dark:border-border-dark shadow-sm p-6 sticky top-8">
+                <h2 className="text-xl font-bold text-content-light dark:text-content-dark">Affiliate Program Details</h2>
+                
+                <div className="mt-4 space-y-4">
+                  <div>
+                    <h3 className="font-medium text-content-light dark:text-content-dark">Commission Rate</h3>
+                    <p className="mt-1 text-subtle-light dark:text-subtle-dark">10% on all sales generated through your affiliate link</p>
+                  </div>
+                  
+                  <div>
+                    <h3 className="font-medium text-content-light dark:text-content-dark">Cookie Duration</h3>
+                    <p className="mt-1 text-subtle-light dark:text-subtle-dark">30 days - customers will be attributed to you for 30 days after clicking your link</p>
+                  </div>
+                  
+                  <div>
+                    <h3 className="font-medium text-content-light dark:text-content-dark">Payment Schedule</h3>
+                    <p className="mt-1 text-subtle-light dark:text-subtle-dark">Payments are processed monthly on the 15th for earnings over $50</p>
+                  </div>
+                  
+                  <div>
+                    <h3 className="font-medium text-content-light dark:text-content-dark">Payment Methods</h3>
+                    <p className="mt-1 text-subtle-light dark:text-subtle-dark">PayPal, Bank Transfer</p>
+                  </div>
+                </div>
+                
+                <div className="mt-6">
+                  <Button
+                    variant="outline"
+                    fullWidth
+                    onClick={() => window.location.href = '/support'}
+                  >
+                    Contact Support
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
@@ -264,6 +222,6 @@ export default function AffiliateDashboard() {
       </main>
       
       <Footer />
-    </div>
+    </>
   );
 }

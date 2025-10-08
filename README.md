@@ -1,231 +1,104 @@
 # AffiliateHub Pro
 
-AffiliateHub Pro is a complete affiliate marketing platform built with Next.js, Tailwind CSS, and React Context API. This application provides a full-featured frontend for managing affiliates, tracking referrals, and processing orders.
+A comprehensive affiliate marketing platform built with Next.js 15, TypeScript, and Tailwind CSS.
 
 ## Features
 
-- Affiliate registration and dashboard
-- Referral link generation and tracking
-- Product catalog and shopping cart
-- Order processing with affiliate commission calculation
-- Admin order management
-- Blog with dynamic content
-- Responsive design with Tailwind CSS
+- **Landing Page**: Engaging hero section, features grid, blog preview, and featured product showcase
+- **Affiliate Module**: Registration form, dashboard with link generation, earnings overview, and stats
+- **Blog Module**: Article listing and individual post pages
+- **Store Module**: Product display, cart functionality, and checkout process
+- **Responsive Design**: Mobile-first approach with Tailwind CSS
+- **Context API**: State management for user, data, and affiliate functionality
+- **Mock Data**: JSON-based data layer for posts, products, orders, and affiliates
+
+## Getting Started
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+2. Run the development server:
+   ```bash
+   npm run dev
+   ```
+
+3. Open [http://localhost:3000](http://localhost:3000) in your browser
 
 ## Project Structure
 
 ```
 src/
-├── app/                 # Next.js App Router pages
+├── app/                 # Next.js app router pages
 │   ├── affiliates/      # Affiliate registration and dashboard
-│   ├── admin/           # Admin order management
-│   ├── blog/            # Blog pages
-│   ├── products/        # Product pages
-│   ├── cart/            # Shopping cart
-│   ├── checkout/        # Checkout process
+│   ├── blog/            # Blog listing and individual posts
+│   ├── store/           # Product listings and store pages
 │   └── ...              # Other pages
 ├── components/          # Reusable UI components
-├── contexts/            # React Context providers
-└── ...
+├── contexts/            # React context providers
+└── data/                # Mock data files
 ```
 
-## Mock Data and Persistence
+## Technologies Used
 
-This application uses localStorage as a mock database for demonstration purposes. All data is stored in the browser's localStorage with the following keys:
+- **Next.js 15** with App Router
+- **TypeScript** for type safety
+- **Tailwind CSS** for styling
+- **Context API** for state management
+- **Material Symbols** for icons
 
-- `affiliates` - Array of affiliate profiles
-- `currentAffiliate` - Currently logged in affiliate
-- `affiliate_ref` - Current referral ID with expiration
-- `orders` - Array of orders
-- `cart` - Current shopping cart items
-- `affiliateClicks` - Affiliate click tracking data
+## Functionality Overview
 
-## Replacing Mock Persistence with Real API Endpoints
+### Landing Page
+- Hero section with call-to-action buttons
+- Features grid highlighting key offerings
+- Blog preview section with latest articles
+- Featured product showcase
 
-To connect this frontend to a real backend, you'll need to replace the localStorage operations with actual API calls. Here are the key areas that need modification:
+### Affiliate Module
+- Registration form with validation
+- Dashboard with affiliate link generation
+- Earnings overview and performance stats
+- Copy-to-clipboard functionality
 
-### 1. Affiliate Context (`contexts/AffiliateContext.tsx`)
+### Blog Module
+- Blog listing page with article previews
+- Individual blog post pages
+- Navigation between posts
 
-Replace the mock functions with real API calls:
+### Store Module
+- Product listing and detail pages
+- Shopping cart functionality
+- Checkout process
+- Affiliate referral tracking
 
-```typescript
-// Before (mock)
-const registerAffiliate = async (affiliateData) => {
-  // Simulate API call
-  await new Promise(resolve => setTimeout(resolve, 500));
-  // ... localStorage operations
-};
+## Data Management
 
-// After (real API)
-const registerAffiliate = async (affiliateData) => {
-  const response = await fetch('/api/affiliates', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(affiliateData)
-  });
-  
-  if (!response.ok) {
-    throw new Error('Failed to register affiliate');
-  }
-  
-  return response.json();
-};
-```
+All data is stored in the browser's localStorage:
+- User and affiliate information
+- Shopping cart items
+- Order history
+- Affiliate referrals
 
-### 2. Data Context (`contexts/DataContext.tsx`)
+## Customization
 
-Replace the mock data operations:
+### Styling
+- Tailwind CSS configuration in `tailwind.config.ts`
+- Global styles in `src/app/globals.css`
+- Custom color palette defined in CSS variables
 
-```typescript
-// Before (mock)
-const createOrder = (orderData) => {
-  const newOrder = {
-    ...orderData,
-    id: `ORD${Date.now()}`,
-    orderDate: new Date()
-  };
-  setOrders(prev => [...prev, newOrder]);
-  return newOrder;
-};
-
-// After (real API)
-const createOrder = async (orderData) => {
-  const response = await fetch('/api/orders', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(orderData)
-  });
-  
-  if (!response.ok) {
-    throw new Error('Failed to create order');
-  }
-  
-  const newOrder = await response.json();
-  setOrders(prev => [...prev, newOrder]);
-  return newOrder;
-};
-```
-
-### 3. User Context (`contexts/UserContext.tsx`)
-
-Replace authentication functions:
-
-```typescript
-// Before (mock)
-const login = async (email, password) => {
-  // Simulate API call
-  await new Promise(resolve => setTimeout(resolve, 1000));
-  // ... validation logic
-};
-
-// After (real API)
-const login = async (email, password) => {
-  const response = await fetch('/api/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password })
-  });
-  
-  if (!response.ok) {
-    throw new Error('Invalid credentials');
-  }
-  
-  const userData = await response.json();
-  localStorage.setItem('user', JSON.stringify(userData));
-  setUser(userData);
-  return true;
-};
-```
-
-## API Endpoints Needed
-
-To fully replace the mock functionality, you'll need to implement the following API endpoints:
-
-### Authentication
-- `POST /api/auth/login` - User login
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/logout` - User logout
-
-### Affiliates
-- `POST /api/affiliates` - Create new affiliate
-- `GET /api/affiliates/:id` - Get affiliate by ID
-- `PUT /api/affiliates/:id` - Update affiliate
-- `GET /api/affiliates/:id/stats` - Get affiliate statistics
-
-### Products
-- `GET /api/products` - List all products
-- `GET /api/products/:id` - Get product by ID
-
-### Orders
-- `POST /api/orders` - Create new order
-- `GET /api/orders` - List all orders
-- `GET /api/orders/:id` - Get order by ID
-- `PUT /api/orders/:id/status` - Update order status
-
-### Blog Posts
-- `GET /api/blog` - List all blog posts
-- `GET /api/blog/:slug` - Get blog post by slug
-- `POST /api/blog` - Create new blog post
-- `PUT /api/blog/:id` - Update blog post
-
-## Commission Model
-
-The application uses a default 10% commission rate for affiliates. This is configurable in the data context:
-
-```typescript
-const commissionRate = 0.10; // 10% commission
-const commission = orderData.total * commissionRate;
-```
-
-To make this configurable, you could create a settings endpoint:
-
-- `GET /api/settings` - Get application settings including commission rate
-
-## Attribution Window
-
-Referral tracking uses a default 30-day attribution window. This is implemented in the affiliate context:
-
-```typescript
-const attributionWindow = 30 * 24 * 60 * 60 * 1000; // 30 days in milliseconds
-```
-
-This could also be made configurable via the settings API.
-
-## Charts and Analytics
-
-The dashboard includes placeholders for charts. To implement real charts:
-
-1. Install a charting library:
-   ```bash
-   npm install chart.js react-chartjs-2
-   # or
-   npm install recharts
-   ```
-
-2. Replace the placeholder components in the dashboard with actual chart components.
+### Fonts
+- Work Sans font from Google Fonts
+- Configured in `src/app/layout.tsx`
 
 ## Deployment
 
-To deploy this application:
+Deploy easily to Vercel with one click:
 
-1. Build the application:
-   ```bash
-   npm run build
-   ```
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone)
 
-2. Start the production server:
-   ```bash
-   npm start
-   ```
-
-Or deploy to platforms like Vercel, Netlify, or any Node.js hosting provider.
-
-## Development
-
-To run the development server:
-
+Or use the build command for other platforms:
 ```bash
-npm run dev
+npm run build
 ```
-
-The application will be available at http://localhost:3000.

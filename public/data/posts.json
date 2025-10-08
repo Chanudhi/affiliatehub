@@ -1,0 +1,29 @@
+[
+  {
+    "id": "1",
+    "title": "Getting Started with Affiliate Marketing",
+    "excerpt": "Learn the basics of affiliate marketing and how to get started with the right mindset and tools.",
+    "content": "Affiliate marketing is a performance-based marketing strategy where businesses reward affiliates for bringing in customers. It's a win-win situation where affiliates earn commissions for promoting products they believe in, and businesses gain exposure to new audiences.\n\nIn this guide, we'll walk you through everything you need to know to start your affiliate marketing journey...",
+    "author": "Marketing Team",
+    "date": "2024-01-15",
+    "image": "https://images.unsplash.com/photo-1553877522-43269d4ea984?w=800&h=400&fit=crop"
+  },
+  {
+    "id": "2",
+    "title": "Top 10 Products to Promote in 2024",
+    "excerpt": "Discover the trending products that are generating the highest commissions for affiliates this year.",
+    "content": "Choosing the right products to promote is crucial for affiliate marketing success. In this article, we've compiled a list of the top 10 products that are performing exceptionally well in 2024...\n\n1. Tech Gadgets - With the rise of remote work, tech accessories continue to be in high demand...",
+    "author": "Product Research Team",
+    "date": "2024-02-01",
+    "image": "https://images.unsplash.com/photo-1603302576837-37564b2edb06?w=800&h=400&fit=crop"
+  },
+  {
+    "id": "3",
+    "title": "Building Trust with Your Audience",
+    "excerpt": "Learn how to establish credibility and build lasting relationships with your audience through authentic content.",
+    "content": "Trust is the foundation of successful affiliate marketing. Without trust, your audience won't purchase the products you recommend...\n\nIn this article, we explore proven strategies to build trust with your audience...",
+    "author": "Community Team",
+    "date": "2024-02-10",
+    "image": "https://images.unsplash.com/photo-1543269865-cbf427effbad?w=800&h=400&fit=crop"
+  }
+]

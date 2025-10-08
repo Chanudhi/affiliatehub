@@ -9,13 +9,9 @@
   --color-cta-hover: #0d9488;
   --color-highlight: #f97316; /* Subtle Orange */
   --color-background-light: #f3f4f6; /* Lighter Gray */
-  --color-background-dark: #111827; /* Darker Gray for Dark mode */
   --color-content-light: #1f2937; /* Medium Gray */
-  --color-content-dark: #e5e7eb;
   --color-subtle-light: #6b7280;
-  --color-subtle-dark: #9ca3af;
   --color-border-light: #d1d5db;
-  --color-border-dark: #374151;
 }
 
 /* Material Icons Configuration */
@@ -27,11 +23,4 @@ body {
   background-color: var(--color-background-light);
   color: var(--color-content-light);
   font-family: var(--font-display);
-}
-
-@media (prefers-color-scheme: dark) {
-  body {
-    background-color: var(--color-background-dark);
-    color: var(--color-content-dark);
-  }
 }

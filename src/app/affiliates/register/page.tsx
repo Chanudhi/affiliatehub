@@ -1,215 +1,198 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import { useState } from 'react';
+import { useAffiliate } from '@/contexts/AffiliateContext';
+import { useToast } from '@/contexts/ToastContext';
+import InputField from '@/components/InputField';
+import Button from '@/components/Button';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 export default function AffiliateRegister() {
+  const { registerAffiliate } = useAffiliate();
+  const { showToast } = useToast();
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    website: "",
-    paymentInfo: ""
+    name: '',
+    email: '',
+    website: '',
+    paymentInfo: ''
   });
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
-  const [affiliateId, setAffiliateId] = useState("");
-  const router = useRouter();
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+    
+    if (!formData.name.trim()) {
+      newErrors.name = 'Name is required';
+    }
+    
+    if (!formData.email.trim()) {
+      newErrors.email = 'Email is required';
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = 'Email is invalid';
+    }
+    
+    if (!formData.paymentInfo.trim()) {
+      newErrors.paymentInfo = 'Payment information is required';
+    }
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
-  };
-
-  const generateAffiliateId = () => {
-    // Generate a random affiliate ID with format AFF-XXXXXX
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let result = 'AFF-';
-    for (let i = 0; i < 6; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    
+    // Clear error when user starts typing
+    if (errors[name]) {
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[name];
+        return newErrors;
+      });
     }
-    return result;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-
-    // Validation
-    if (!formData.name || !formData.email || !formData.paymentInfo) {
-      setError('Please fill in all required fields');
+    
+    if (!validateForm()) {
       return;
     }
-
+    
+    setIsSubmitting(true);
+    
     try {
-      // Simulate API call delay
-      await new Promise(res => setTimeout(res, 500));
+      await registerAffiliate({
+        name: formData.name,
+        email: formData.email,
+        website: formData.website,
+        paymentInfo: formData.paymentInfo
+      });
       
-      // Generate affiliate ID
-      const affiliateId = generateAffiliateId();
-      setAffiliateId(affiliateId);
+      showToast('Affiliate application submitted successfully!', 'success');
       
-      // Create affiliate profile
-      const affiliateProfile = {
-        id: affiliateId,
-        ...formData,
-        status: 'pending',
-        createdAt: new Date().toISOString(),
-        clicks: 0,
-        conversions: 0,
-        earnings: 0
-      };
-      
-      // Save to localStorage
-      const affiliates = JSON.parse(localStorage.getItem('affiliates') || '[]');
-      affiliates.push(affiliateProfile);
-      localStorage.setItem('affiliates', JSON.stringify(affiliates));
-      
-      // Store current affiliate in localStorage
-      localStorage.setItem('currentAffiliate', JSON.stringify(affiliateProfile));
-      
-      setSuccess(true);
-      
-      // Redirect to dashboard after success
-      setTimeout(() => {
-        router.push('/affiliates/dashboard');
-      }, 3000);
-    } catch (err) {
-      setError('Failed to register. Please try again.');
+      // Reset form
+      setFormData({
+        name: '',
+        email: '',
+        website: '',
+        paymentInfo: ''
+      });
+    } catch (error) {
+      showToast('Failed to submit application. Please try again.', 'error');
+      console.error('Affiliate registration error:', error);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <>
       <Header />
       
-      <main className="flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="w-full max-w-md space-y-8">
-          <div>
-            <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-content-light dark:text-content-dark">
-              Become an Affiliate
-            </h2>
-            <p className="mt-2 text-center text-sm text-subtle-light dark:text-subtle-dark">
-              Join our network and start earning today.
-            </p>
-          </div>
-          
-          {success ? (
-            <div className="rounded-lg bg-green-50 dark:bg-green-900/20 p-6 text-center">
-              <div className="rounded-full bg-green-100 dark:bg-green-900/30 w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                <svg className="h-8 w-8 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-green-800 dark:text-green-200 mb-2">
-                Registration Successful!
-              </h3>
-              <p className="text-green-700 dark:text-green-300 mb-4">
-                Your affiliate ID is: <span className="font-mono font-bold">{affiliateId}</span>
-              </p>
-              <p className="text-green-700 dark:text-green-300">
-                Your application is pending approval. You will be redirected to your dashboard shortly...
+      <main className="flex-grow py-16">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mx-auto">
+            <div className="text-center mb-12">
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-content-light dark:text-content-dark">
+                Affiliate Program Registration
+              </h1>
+              <p className="mt-4 text-lg text-subtle-light dark:text-subtle-dark">
+                Join our affiliate program and start earning commissions today
               </p>
             </div>
-          ) : (
-            <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-              {error && (
-                <div className="rounded-lg bg-red-50 dark:bg-red-900/20 p-4 text-center">
-                  <p className="text-red-500 dark:text-red-300 font-medium">
-                    {error}
-                  </p>
-                </div>
-              )}
-              
-              <div className="rounded-lg shadow-sm -space-y-px">
-                <div>
-                  <label className="sr-only" htmlFor="name">
-                    Full Name
-                  </label>
-                  <input
-                    className="appearance-none rounded-t-lg relative block w-full px-3 py-3 border border-border-light dark:border-border-dark placeholder-subtle-light dark:placeholder-subtle-dark bg-white dark:bg-background-dark focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm text-content-light dark:text-content-dark"
-                    id="name"
+            
+            <div className="bg-white dark:bg-content-light/10 rounded-xl border border-border-light dark:border-border-dark shadow-sm p-6 sm:p-8">
+              <form onSubmit={handleSubmit}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <InputField
+                    label="Full Name"
                     name="name"
-                    onChange={handleChange}
-                    placeholder="Full Name"
-                    required
-                    type="text"
                     value={formData.name}
-                  />
-                </div>
-                <div>
-                  <label className="sr-only" htmlFor="email-address">
-                    Email address
-                  </label>
-                  <input
-                    autoComplete="email"
-                    className="appearance-none relative block w-full px-3 py-3 border-t-0 border border-border-light dark:border-border-dark placeholder-subtle-light dark:placeholder-subtle-dark bg-white dark:bg-background-dark focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm text-content-light dark:text-content-dark"
-                    id="email-address"
-                    name="email"
                     onChange={handleChange}
-                    placeholder="Email address"
+                    error={errors.name}
+                    placeholder="John Smith"
                     required
+                    fullWidth
+                  />
+                  
+                  <InputField
+                    label="Email Address"
+                    name="email"
                     type="email"
                     value={formData.email}
-                  />
-                </div>
-                <div>
-                  <label className="sr-only" htmlFor="website">
-                    Website/Social Link
-                  </label>
-                  <input
-                    className="appearance-none relative block w-full px-3 py-3 border-t-0 border border-border-light dark:border-border-dark placeholder-subtle-light dark:placeholder-subtle-dark bg-white dark:bg-background-dark focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm text-content-light dark:text-content-dark"
-                    id="website"
-                    name="website"
                     onChange={handleChange}
-                    placeholder="Website or Social Media Link"
-                    type="url"
-                    value={formData.website}
-                  />
-                </div>
-                <div>
-                  <label className="sr-only" htmlFor="payment-info">
-                    Payment Info
-                  </label>
-                  <input
-                    className="appearance-none rounded-b-lg relative block w-full px-3 py-3 border-t-0 border border-border-light dark:border-border-dark placeholder-subtle-light dark:placeholder-subtle-dark bg-white dark:bg-background-dark focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm text-content-light dark:text-content-dark"
-                    id="payment-info"
-                    name="paymentInfo"
-                    onChange={handleChange}
-                    placeholder="Payment Information (e.g., PayPal email)"
+                    error={errors.email}
+                    placeholder="john@example.com"
                     required
-                    type="text"
-                    value={formData.paymentInfo}
+                    fullWidth
                   />
+                  
+                  <InputField
+                    label="Website/Social Media"
+                    name="website"
+                    value={formData.website}
+                    onChange={handleChange}
+                    placeholder="https://example.com or @username"
+                    fullWidth
+                    className="sm:col-span-2"
+                  />
+                  
+                  <div className="sm:col-span-2">
+                    <label 
+                      htmlFor="paymentInfo" 
+                      className="block text-sm font-medium text-content-light dark:text-content-dark"
+                    >
+                      Payment Information
+                    </label>
+                    <textarea
+                      id="paymentInfo"
+                      name="paymentInfo"
+                      value={formData.paymentInfo}
+                      onChange={handleChange}
+                      placeholder="Please provide your preferred payment method (e.g., PayPal email, bank account details, etc.)"
+                      rows={3}
+                      className="mt-1 block w-full rounded-lg border border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark text-content-light dark:text-content-dark shadow-sm focus:border-cta focus:ring-cta focus:outline-none p-3"
+                      required
+                    />
+                    {errors.paymentInfo && (
+                      <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.paymentInfo}</p>
+                    )}
+                  </div>
                 </div>
-              </div>
-
-              <div>
-                <button
-                  className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary focus:ring-offset-background-light dark:focus:ring-offset-background-dark transition-colors"
-                  type="submit"
-                >
-                  Apply Now
-                </button>
-              </div>
+                
+                <div className="mt-8">
+                  <Button
+                    type="submit"
+                    variant="cta"
+                    size="lg"
+                    fullWidth
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? 'Submitting...' : 'Submit Application'}
+                  </Button>
+                </div>
+              </form>
               
-              <div className="text-center text-sm text-subtle-light dark:text-subtle-dark">
-                Already have an account?{' '}
-                <Link className="font-medium text-primary hover:text-primary/80" href="/login">
-                  Sign in
-                </Link>
+              <div className="mt-8 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                <h3 className="font-bold text-content-light dark:text-content-dark">Application Process</h3>
+                <p className="mt-2 text-sm text-subtle-light dark:text-subtle-dark">
+                  After submitting your application, our team will review it. You will receive an email notification once your application is approved. 
+                  Approved affiliates will receive their unique affiliate link to start promoting our products.
+                </p>
               </div>
-            </form>
-          )}
+            </div>
+          </div>
         </div>
       </main>
       
       <Footer />
-    </div>
+    </>
   );
 }

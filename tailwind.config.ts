@@ -1,6 +1,6 @@
 import type { Config } from "tailwindcss";
 
-const config: Config = {
+export default {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,22 +9,25 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: "var(--color-primary)",
-        "background-light": "var(--color-background-light)",
-        "background-dark": "var(--color-background-dark)",
-        "content-light": "var(--color-content-light)",
-        "content-dark": "var(--color-content-dark)",
-        "subtle-light": "var(--color-subtle-light)",
-        "subtle-dark": "var(--color-subtle-dark)",
-        "border-light": "var(--color-border-light)",
-        "border-dark": "var(--color-border-dark)",
+        "primary": "#1e3a8a", // Deep Blue
+        "cta": "#14b8a6", // Vibrant Teal
+        "cta-hover": "#0d9488",
+        "highlight": "#f97316", // Subtle Orange
+        "background-light": "#f3f4f6", // Lighter Gray
+        "content-light": "#1f2937", // Medium Gray
+        "subtle-light": "#6b7280",
+        "border-light": "#d1d5db",
       },
       fontFamily: {
-        display: ["var(--font-display)", "sans-serif"],
+        "display": ["var(--font-work-sans)"],
+      },
+      borderRadius: {
+        "DEFAULT": "0.5rem",
+        "lg": "0.75rem",
+        "xl": "1rem",
+        "full": "9999px"
       },
     },
   },
   plugins: [],
-};
-
-export default config;
+} satisfies Config;

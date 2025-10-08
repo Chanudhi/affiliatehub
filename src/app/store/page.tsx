@@ -1,91 +1,131 @@
-import Link from "next/link";
+"use client";
+
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Link from "next/link";
+import { useAffiliate } from "@/contexts/AffiliateContext";
 
 export default function Store() {
+  const { referralId } = useAffiliate();
+  
   // Mock product data
   const products = [
     {
-      id: "1",
+      id: "prod-1",
       name: "Eco-Friendly Water Bottle",
       price: 24.99,
-      description: "Stay hydrated and help the planet with our reusable water bottle.",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBewPlbzgAHZF7Ds6KIGl1o6vgGzboIBOgjPYhneBDQLYXMeBiHTuGAHbHJG0DaG_eEkIocVMIbAHKbOpYFtV4IbcNZE_DyGs-w4cxjSisY0Jqjl_OytBeoKNO18XrCGEcIbGOqzmskbvU8zVGw80A7mE4cgBz3pv7UAnWWAIUxCeAnConv3RLPi2hMFMlV6cju6d8IMx7oCucNPTf9LhB9VhqkRbKC9jWIb_Dp25uSPgV4sPFf8auGh4oTMInHDla7L5nFdPVMhBA"
+      description: "Stay hydrated and help the planet with our reusable water bottle. Made from sustainable materials.",
+      featured: true
     },
     {
-      id: "2",
-      name: "Wireless Noise-Canceling Headphones",
-      price: 199.99,
-      description: "Experience immersive sound with our wireless noise-canceling headphones.",
-      image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80"
+      id: "prod-2",
+      name: "Wireless Bluetooth Headphones",
+      price: 89.99,
+      description: "Premium sound quality with noise cancellation and 30-hour battery life.",
+      featured: false
+    },
+    {
+      id: "prod-3",
+      name: "Fitness Tracker Watch",
+      price: 49.99,
+      description: "Track your steps, heart rate, and sleep patterns with our advanced fitness watch.",
+      featured: false
     }
   ];
-
+  
   return (
-    <div className="flex flex-col min-h-screen">
+    <>
       <Header />
       
-      <main className="flex-grow py-12">
+      <main className="flex-grow py-8">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb */}
-          <nav className="mb-8">
-            <div className="flex items-center text-sm text-subtle-light dark:text-subtle-dark">
-              <Link href="/" className="hover:text-cta transition-colors">Home</Link>
-              <span className="mx-2">›</span>
-              <span className="text-content-light dark:text-content-dark">Store</span>
-            </div>
-          </nav>
-
-          <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold text-content-light dark:text-content-dark mb-4">
-              Our Products
-            </h1>
-            <p className="text-lg text-subtle-light dark:text-subtle-dark max-w-2xl mx-auto">
-              Discover our range of high-quality products designed to enhance your lifestyle.
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-content-light">Our Products</h1>
+            <p className="mt-2 text-subtle-light">
+              Browse our collection of premium products
             </p>
           </div>
-
-          {/* Product Grid */}
+          
+          {referralId && (
+            <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-8">
+              <div className="flex items-start">
+                <span className="flex-shrink-0 mr-3 text-green-500">
+                  <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                </span>
+                <div>
+                  <h3 className="font-medium text-green-800">Affiliate Link Detected</h3>
+                  <p className="mt-1 text-green-700 text-sm">
+                    You've been referred by an affiliate. Thank you for supporting our partners!
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+          
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {products.map((product) => (
-              <div key={product.id} className="bg-white dark:bg-background-dark rounded-xl shadow-sm border border-border-light dark:border-border-dark overflow-hidden hover:shadow-lg transition-shadow group">
-                <div className="aspect-w-16 aspect-h-9">
-                  <img 
-                    src={product.image} 
-                    alt={product.name}
-                    className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
+              <div key={product.id} className="bg-white rounded-xl border border-border-light shadow-sm overflow-hidden flex flex-col">
+                <div className="flex-shrink-0 h-48 relative">
+                  <div className="bg-gray-200 border-2 border-dashed rounded-xl w-full h-full" />
                 </div>
-                
-                <div className="p-6">
-                  <h2 className="text-xl font-bold text-content-light dark:text-content-dark mb-2">
-                    {product.name}
-                  </h2>
-                  
-                  <p className="text-subtle-light dark:text-subtle-dark mb-4 line-clamp-2">
-                    {product.description}
-                  </p>
-                  
-                  <div className="flex items-center justify-between">
-                    <span className="text-2xl font-bold text-primary">
-                      ${product.price.toFixed(2)}
-                    </span>
-                    
+                <div className="p-6 flex-grow flex flex-col">
+                  <div className="flex items-center mb-2">
+                    {product.featured && (
+                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        Featured
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="text-xl font-bold text-content-light">{product.name}</h2>
+                  <p className="mt-2 text-subtle-light flex-grow">{product.description}</p>
+                  <div className="mt-4 flex items-center justify-between">
+                    <span className="text-xl font-bold text-highlight">${product.price.toFixed(2)}</span>
                     <Link 
-                      href={`/store/product/${product.id}`}
-                      className="px-4 py-2 bg-primary hover:bg-primary/90 text-white font-medium rounded-lg transition-colors"
+                      href={`/store/product/${product.id}`} 
+                      className="px-4 py-2 text-sm font-bold text-white bg-cta rounded-lg hover:bg-cta-hover transition-colors"
                     >
-                      View Details
+                      View Product
                     </Link>
                   </div>
                 </div>
               </div>
             ))}
           </div>
+          
+          <div className="mt-12">
+            <h2 className="text-2xl font-bold text-content-light mb-6">Why Shop With Us?</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-background-light rounded-xl p-6 border border-border-light">
+                <span className="material-symbols-outlined text-3xl text-cta">local_shipping</span>
+                <h3 className="mt-4 text-lg font-bold text-content-light">Free Shipping</h3>
+                <p className="mt-2 text-subtle-light">
+                  Free shipping on all orders over $50
+                </p>
+              </div>
+              
+              <div className="bg-background-light rounded-xl p-6 border border-border-light">
+                <span className="material-symbols-outlined text-3xl text-cta">history</span>
+                <h3 className="mt-4 text-lg font-bold text-content-light">30-Day Returns</h3>
+                <p className="mt-2 text-subtle-light">
+                  Not satisfied? Return within 30 days for a full refund
+                </p>
+              </div>
+              
+              <div className="bg-background-light rounded-xl p-6 border border-border-light">
+                <span className="material-symbols-outlined text-3xl text-cta">support_agent</span>
+                <h3 className="mt-4 text-lg font-bold text-content-light">24/7 Support</h3>
+                <p className="mt-2 text-subtle-light">
+                  Our support team is always ready to help
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </main>
       
       <Footer />
-    </div>
+    </>
   );
 }

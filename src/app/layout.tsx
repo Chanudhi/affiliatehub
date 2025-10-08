@@ -5,6 +5,7 @@ import { UserProvider } from "@/contexts/UserContext";
 import { DataProvider } from "@/contexts/DataContext";
 import { AffiliateProvider } from "@/contexts/AffiliateContext";
 import SeedDataProvider from "@/components/SeedDataProvider";
+import { ToastProvider } from "@/contexts/ToastContext";
 
 const workSans = Work_Sans({
   subsets: ["latin"],
@@ -28,15 +29,17 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
       </head>
       <body
-        className={`${workSans.variable} bg-background-light dark:bg-background-dark font-display`}
+        className={`${workSans.variable} bg-background-light font-display`}
       >
         <UserProvider>
           <DataProvider>
             <AffiliateProvider>
-              <SeedDataProvider />
-              <div className="flex flex-col min-h-screen">
-                {children}
-              </div>
+              <ToastProvider>
+                <SeedDataProvider />
+                <div className="flex flex-col min-h-screen">
+                  {children}
+                </div>
+              </ToastProvider>
             </AffiliateProvider>
           </DataProvider>
         </UserProvider>

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "order-1",
+    "productId": "prod-1",
+    "productName": "Premium Wireless Headphones",
+    "quantity": 1,
+    "total": 199.99,
+    "affiliateId": "AFF-A1B2C3",
+    "date": "2024-01-15T10:30:00Z",
+    "status": "completed"
+  },
+  {
+    "id": "order-2",
+    "productId": "prod-1",
+    "productName": "Premium Wireless Headphones",
+    "quantity": 2,
+    "total": 399.98,
+    "affiliateId": "AFF-X9Y8Z7",
+    "date": "2024-01-20T14:15:00Z",
+    "status": "completed"
+  },
+  {
+    "id": "order-3",
+    "productId": "prod-1",
+    "productName": "Premium Wireless Headphones",
+    "quantity": 1,
+    "total": 199.99,
+    "affiliateId": null,
+    "date": "2024-02-01T09:45:00Z",
+    "status": "completed"
+  }
+]
