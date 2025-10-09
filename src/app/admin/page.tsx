@@ -1,11 +1,11 @@
 import Link from "next/link";
-import Header from "@/components/Header";
+import AdminNavbar from "@/components/AdminNavbar";
 import Footer from "@/components/Footer";
 
 export default function AdminDashboard() {
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <AdminNavbar />
       
       <main className="flex-grow p-4 sm:p-6 lg:p-8">
         <div className="max-w-7xl mx-auto">

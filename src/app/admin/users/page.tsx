@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import Header from "@/components/Header";
+import AdminNavbar from "@/components/AdminNavbar";
 import Footer from "@/components/Footer";
 
 interface Affiliate {
@@ -51,19 +51,10 @@ export default function UserManagement() {
       affiliate.id === affiliateId ? { ...affiliate, status: newStatus } : affiliate
     ));
     
-    // Update in localStorage as well
-    const storedAffiliates = localStorage.getItem('affiliates');
-    if (storedAffiliates) {
-      try {
-        const affiliatesArray = JSON.parse(storedAffiliates);
-        const updatedAffiliates = affiliatesArray.map((affiliate: Affiliate) => 
-          affiliate.id === affiliateId ? { ...affiliate, status: newStatus } : affiliate
-        );
-        localStorage.setItem('affiliates', JSON.stringify(updatedAffiliates));
-      } catch (e) {
-        console.error('Error updating affiliates in localStorage:', e);
-      }
-    }
+    // Update localStorage
+    localStorage.setItem('affiliates', JSON.stringify(affiliates.map(affiliate => 
+      affiliate.id === affiliateId ? { ...affiliate, status: newStatus } : affiliate
+    )));
   };
 
   const formatDate = (dateString: string) => {
@@ -80,7 +71,7 @@ export default function UserManagement() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <AdminNavbar />
       
       <main className="flex-grow p-4 sm:p-6 lg:p-8">
         <div className="max-w-7xl mx-auto">
