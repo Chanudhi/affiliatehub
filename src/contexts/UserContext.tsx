@@ -1,284 +1,214 @@
+// contexts/UserContext.tsx
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export interface User {
   id: string;
+  username: string;
   email: string;
-  name: string;
-  role: 'affiliate' | 'admin' | 'customer';
-  status: 'pending' | 'approved' | 'rejected';
-  affiliateId?: string;
-  website?: string;
-  paymentInfo?: {
-    paypal?: string;
-    bankAccount?: string;
+  first_name: string;
+  last_name: string;
+  role: 'user' | 'admin' | 'affiliate';
+  avatar_url?: string;
+  bio?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+interface RegisterData {
+  username: string;
+  email: string;
+  password: string;
+  first_name: string;
+  last_name: string;
+  role:string;
+  bio:string
+}
+
+interface AuthResponse {
+  success: boolean;
+  message: string;
+  data?: {
+    user: User;
+    token: string;
   };
-  stats?: {
-    totalEarnings: number;
-    pendingCommission: number;
-    conversionRate: number;
-    totalClicks: number;
-    totalOrders: number;
-  };
+  field?: string;
 }
 
 interface UserContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<boolean>;
-  logout: () => void;
-  register: (userData: Partial<User> & { password: string }) => Promise<boolean>;
-  updateUser: (updates: Partial<User>) => void;
   isLoading: boolean;
+  login: (email: string, password: string) => Promise<boolean>;
+  register: (userData: RegisterData) => Promise<boolean>;
+  logout: () => void;
+  getProfile: () => Promise<void>;
 }
 
-const UserContext = createContext<UserContextType | null>(null);
-
-export const useUser = () => {
-  const context = useContext(UserContext);
-  if (!context) {
-    throw new Error('useUser must be used within a UserProvider');
-  }
-  return context;
-};
-
-// Mock users for demo purposes
-const mockUsers: (User & { password: string })[] = [
-  {
-    id: '1',
-    email: 'admin@affiliatehub.com',
-    password: 'admin123',
-    name: 'Admin User',
-    role: 'admin',
-    status: 'approved'
-  },
-  {
-    id: '2',
-    email: 'affiliate@example.com',
-    password: 'affiliate123',
-    name: 'John Doe',
-    role: 'affiliate',
-    status: 'approved',
-    affiliateId: 'AFF123',
-    website: 'https://johndoe.com',
-    paymentInfo: {
-      paypal: 'john@example.com'
-    },
-    stats: {
-      totalEarnings: 1250.00,
-      pendingCommission: 350.00,
-      conversionRate: 15,
-      totalClicks: 1250,
-      totalOrders: 45
-    }
-  }
-];
+const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Check for existing token on mount
   useEffect(() => {
-    // Check for saved user session
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      try {
-        const parsedUser = JSON.parse(savedUser);
-        setUser(parsedUser);
-      } catch (error) {
-        console.error('Error parsing saved user:', error);
-        localStorage.removeItem('user');
-      }
+    const token = localStorage.getItem('auth_token');
+    if (token) {
+      getProfile();
     } else {
-      // Check if there's a current affiliate in localStorage
-      const currentAffiliate = localStorage.getItem('currentAffiliate');
-      if (currentAffiliate) {
-        try {
-          const affiliate = JSON.parse(currentAffiliate);
-          // Create a user object from the affiliate data
-          const affiliateUser: User = {
-            id: affiliate.id,
-            email: affiliate.email,
-            name: affiliate.name,
-            role: 'affiliate',
-            status: affiliate.status,
-            affiliateId: affiliate.id,
-            website: affiliate.website,
-            stats: {
-              totalEarnings: affiliate.earnings || 0,
-              pendingCommission: 0, // This would need to be calculated
-              conversionRate: affiliate.conversions && affiliate.clicks 
-                ? Math.round((affiliate.conversions / affiliate.clicks) * 100) 
-                : 0,
-              totalClicks: affiliate.clicks || 0,
-              totalOrders: affiliate.conversions || 0
-            }
-          };
-          setUser(affiliateUser);
-        } catch (error) {
-          console.error('Error parsing current affiliate:', error);
-          localStorage.removeItem('currentAffiliate');
-        }
-      }
+      setIsLoading(false);
     }
-    setIsLoading(false);
   }, []);
 
-  const login = async (email: string, password: string): Promise<boolean> => {
+ // Update the register function in UserContext.tsx
+const register = async (userData: RegisterData): Promise<boolean> => {
+  try {
     setIsLoading(true);
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    console.log('Sending registration request with data:', userData);
     
-    // Check mock users first
-    const foundUser = mockUsers.find(u => u.email === email && u.password === password);
-    
-    if (foundUser) {
-      const { password: _, ...userWithoutPassword } = foundUser;
-      setUser(userWithoutPassword);
-      localStorage.setItem('user', JSON.stringify(userWithoutPassword));
-      setIsLoading(false);
-      return true;
-    }
-    
-    // Check affiliates in localStorage
-    const affiliates = JSON.parse(localStorage.getItem('affiliates') || '[]');
-    const foundAffiliate = affiliates.find((a: any) => a.email === email);
-    
-    if (foundAffiliate) {
-      // For demo purposes, we'll accept any password for affiliates
-      // In a real app, you'd have proper password validation
-      const affiliateUser: User = {
-        id: foundAffiliate.id,
-        email: foundAffiliate.email,
-        name: foundAffiliate.name,
-        role: 'affiliate',
-        status: foundAffiliate.status,
-        affiliateId: foundAffiliate.id,
-        website: foundAffiliate.website,
-        stats: {
-          totalEarnings: foundAffiliate.earnings || 0,
-          pendingCommission: 0,
-          conversionRate: foundAffiliate.conversions && foundAffiliate.clicks 
-            ? Math.round((foundAffiliate.conversions / foundAffiliate.clicks) * 100) 
-            : 0,
-          totalClicks: foundAffiliate.clicks || 0,
-          totalOrders: foundAffiliate.conversions || 0
-        }
-      };
-      
-      setUser(affiliateUser);
-      localStorage.setItem('user', JSON.stringify(affiliateUser));
-      localStorage.setItem('currentAffiliate', JSON.stringify(foundAffiliate));
-      setIsLoading(false);
-      return true;
-    }
-    
-    setIsLoading(false);
-    return false;
-  };
+    const response = await fetch('http://localhost:5000/api/v1/auth/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(userData),
+    });
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('user');
-    localStorage.removeItem('currentAffiliate');
-  };
-
-  const register = async (userData: Partial<User> & { password: string }): Promise<boolean> => {
-    setIsLoading(true);
+    console.log('Response status:', response.status);
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    const responseText = await response.text();
+    console.log('Raw response:', responseText);
     
-    // Check if user already exists
-    const existingUser = mockUsers.find(u => u.email === userData.email);
-    const affiliates = JSON.parse(localStorage.getItem('affiliates') || '[]');
-    const existingAffiliate = affiliates.find((a: any) => a.email === userData.email);
-    
-    if (existingUser || existingAffiliate) {
-      setIsLoading(false);
+    let data: AuthResponse;
+    try {
+      data = JSON.parse(responseText);
+    } catch (parseError) {
+      console.error('Failed to parse response as JSON:', parseError);
       return false;
     }
-    
-    // Create new user
-    const newUser: User & { password: string } = {
-      id: Date.now().toString(),
-      email: userData.email!,
-      name: userData.name!,
-      role: userData.role || 'affiliate',
-      status: userData.role === 'affiliate' ? 'pending' : 'approved',
-      website: userData.website,
-      paymentInfo: userData.paymentInfo,
-      password: userData.password,
-      affiliateId: userData.role === 'affiliate' ? `AFF${Date.now()}` : undefined,
-      stats: userData.role === 'affiliate' ? {
-        totalEarnings: 0,
-        pendingCommission: 0,
-        conversionRate: 0,
-        totalClicks: 0,
-        totalOrders: 0
-      } : undefined
-    };
-    
-    if (userData.role === 'affiliate') {
-      // Add to affiliates in localStorage
-      const newAffiliate = {
-        id: newUser.affiliateId,
-        name: newUser.name,
-        email: newUser.email,
-        website: newUser.website,
-        paymentInfo: newUser.paymentInfo?.paypal || '',
-        status: 'pending',
-        createdAt: new Date().toISOString(),
-        clicks: 0,
-        conversions: 0,
-        earnings: 0
-      };
-      
-      affiliates.push(newAffiliate);
-      localStorage.setItem('affiliates', JSON.stringify(affiliates));
+
+    console.log('Parsed response:', data);
+
+    if (data.success && data.data) {
+      // Store token in localStorage
+      localStorage.setItem('auth_token', data.data.token);
+      setUser(data.data.user);
+      return true;
+    } else {
+      console.error('Registration failed:', data.message, 'Field:', data.field);
+      return false;
     }
-    
-    mockUsers.push(newUser);
+  } catch (error) {
+    console.error('Registration error:', error);
+    return false;
+  } finally {
     setIsLoading(false);
-    return true;
+  }
+};
+
+  const login = async (email: string, password: string): Promise<boolean> => {
+    try {
+      setIsLoading(true);
+      
+      const response = await fetch('http://localhost:5000/api/v1/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data: AuthResponse = await response.json();
+
+      if (data.success && data.data) {
+        // Store token in localStorage
+        localStorage.setItem('auth_token', data.data.token);
+        setUser(data.data.user);
+        return true;
+      } else {
+        console.error('Login failed:', data.message);
+        return false;
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const updateUser = (updates: Partial<User>) => {
-    if (user) {
-      const updatedUser = { ...user, ...updates };
-      setUser(updatedUser as User);
-      localStorage.setItem('user', JSON.stringify(updatedUser));
-      
-      // If this is an affiliate, also update in affiliates list
-      if (user.role === 'affiliate' && user.affiliateId) {
-        const affiliates = JSON.parse(localStorage.getItem('affiliates') || '[]');
-        const affiliateIndex = affiliates.findIndex((a: any) => a.id === user.affiliateId);
-        
-        if (affiliateIndex !== -1) {
-          affiliates[affiliateIndex] = {
-            ...affiliates[affiliateIndex],
-            ...updates
-          };
-          localStorage.setItem('affiliates', JSON.stringify(affiliates));
-          
-          // Also update currentAffiliate
-          localStorage.setItem('currentAffiliate', JSON.stringify(affiliates[affiliateIndex]));
-        }
+  const getProfile = async (): Promise<void> => {
+    try {
+      const token = localStorage.getItem('auth_token');
+      if (!token) {
+        setIsLoading(false);
+        return;
       }
+
+      const response = await fetch('http://localhost:5000/api/v1/auth/profile', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.data) {
+        setUser(data.data.user);
+      } else {
+        // Token might be invalid, clear it
+        localStorage.removeItem('auth_token');
+        setUser(null);
+      }
+    } catch (error) {
+      console.error('Profile fetch error:', error);
+      localStorage.removeItem('auth_token');
+      setUser(null);
+    } finally {
+      setIsLoading(false);
     }
+  };
+
+  const logout = (): void => {
+    // Call logout API
+    const token = localStorage.getItem('auth_token');
+    if (token) {
+      fetch('http://localhost:5000/api/v1/auth/logout', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      }).catch(console.error);
+    }
+
+    // Clear local state
+    localStorage.removeItem('auth_token');
+    setUser(null);
   };
 
   return (
     <UserContext.Provider value={{
       user,
+      isLoading,
       login,
-      logout,
       register,
-      updateUser,
-      isLoading
+      logout,
+      getProfile,
     }}>
       {children}
     </UserContext.Provider>
   );
+};
+
+export const useUser = (): UserContextType => {
+  const context = useContext(UserContext);
+  if (context === undefined) {
+    throw new Error('useUser must be used within a UserProvider');
+  }
+  return context;
 };

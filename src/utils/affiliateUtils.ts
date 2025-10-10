@@ -77,3 +77,4 @@ export const calculateCommission = (total: number, rate: number = 0.10): number 
 export const isReferralValid = (referralData: { expires: number }): boolean => {
   return referralData.expires > Date.now();
 };
+
